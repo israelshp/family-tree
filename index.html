@@ -91,6 +91,7 @@ omri:{t:'עומרי ליבוביץ',f:'lb',b:'1985',bp:'תל אביב',r:'בן �
 // שפינדל
 israel:{t:'ישראל שפינדל',f:'sp',b:'~1920',d:'1986',bp:'קריסטינופול, גליציה, אוקראינה',q:1,r:'סבא',n:'ברח עם אחיו דב לרוסיה בזמן המלחמה. העפיל באונייה "אף על פי כן" בספטמבר 1947, ופגש את מלכה בקפריסין. גר בזרנוגה ועבד כבנאי בקבוצת שילר. קבור ברחובות.',c:FAM+' ורישום הקבורה'},
 malka:{t:'מלכה שפינדל',s:'לבית הלמן. מלווינה',f:'he',b:'1924',d:'2008',bp:'רמיק, מרמורש, רומניה',q:1,r:'סבתא',n:'ניצולת אושוויץ. התיק בארכיון ארולסן נותן תאריך לידה 15.3.1924. לפי הגיל ברישום הקבורה נולדה בערך ב-1925. רישום ניצולים בברגן-בלזן על שם Helmann Malvin, ילידת 1924, הוא כנראה שלה. קבורה ברחובות.',c:'ארכיון ארולסן, רישום הקבורה ו'+FAM},
+hinda:{t:'הינדה רבפוגל',f:'sp',lv:'חדרה',r:'אשתו של ישעיהו',c:FAM},
 yesh:{t:'ישעיהו רבפוגל',f:'sp',r:'אחי סבא ישראל',n:'שרד, ונשא את שם המשפחה של אמו. מסר ליד ושם את דפי העד על המשפחה.',c:PT+' ו'+YV},
 dov:{t:'דב שפינדל',s:'בייריש',f:'sp',b:'~1910',d:'1992',r:'אחי סבא ישראל',n:'ברח עם ישראל לרוסיה. עבד איתו בקבוצת שילר. קבור ברחובות.',c:'רישום הקבורה ו'+FAM},
 brana:{t:'ברנה שפינדל',f:'sp',b:'~1920',d:'2008',r:'אשתו של דב',n:'בת אידל וטרנציה. קבורה ברחובות.',c:'רישום הקבורה'},
@@ -167,7 +168,7 @@ rivN:{t:'רבקה אלטשולר',f:'al',b:'לפני ~1855',r:'אם ראובן �
 // parents [father, mother]; a missing mother is left out
 const PAR={isr:['haim','ronit'],haim:['israel','malka'],ronit:['baruch','miri'],israel:['moshe','batya'],malka:['herz','tova'],baruch:['avr','berta'],miri:['zeev','rivA'],moshe:['yeshG','rona'],batya:['hzr','shein'],herz:['shmu','feigg'],tova:['haimd','malkd'],avr:['shal','riva'],berta:['barS','friS'],zeev:['mord','sarS'],rivA:['reu','bel'],riva:['mena2'],reu:['mosN','rivN']};
 const SIB={haim:['mosheI'],ronit:['avi'],israel:['yesh','tzila','hz','dov'],malka:['shim','feigh','haimh'],baruch:['shl','frid','mena','atush'],miri:['aha','sarT','malT'],moshe:['perl','feigs','malks'],batya:['arye','gersh'],tova:['lea'],avr:['devo','lipa'],berta:['malG','haiS'],rivA:['davA']};
-const SP2={frid:'yitz'},SP={mosheI:'tzipi',frid:'berri',atush:'alter',mena:'haya',shl:'gita',aha:'fani',sarT:'motke',malT:'yosH',dov:'brana',lipa:'pesya'},KID={mosheI:['hani'],avi:['ami','omri'],malG:['sarG'],haiS:['emil']};
+const SP2={frid:'yitz'},SP={mosheI:'tzipi',yesh:'hinda',frid:'berri',atush:'alter',mena:'haya',shl:'gita',aha:'fani',sarT:'motke',malT:'yosH',dov:'brana',lipa:'pesya'},KID={mosheI:['hani'],avi:['ami','omri'],malG:['sarG'],haiS:['emil']};
 const W=196,G=26,S=W+G,unions=[];
 const mv=(a,dx,dg=0)=>a.map(o=>({...o,x:o.x+dx,g:o.g+dg}));
 const ext=(a,s)=>{const m={};for(const o of a){const v=o.x*s;if(!(o.g in m)||v>m[o.g])m[o.g]=v}return m};
@@ -199,7 +200,7 @@ const upOf={};for(const u of unions)for(const k of u.k)upOf[k]=u;
 const $=i=>document.getElementById(i),view=$('view'),stage=$('stage'),flame='<svg class="k" viewBox="0 0 22 30" aria-label="נרצח/ה או נספה בשואה"><path d="M11 0c5 6 5 8 5 9a5 5 0 0 1-10 0c0-2 2-4 5-9z" fill="#f08a24"/><path d="M6 15h10v15H6z" fill="#fff" stroke="#8b9a90"/></svg>';
 const years=p=>{const b=p.b?(p.b.startsWith('לפני')||p.b.startsWith('אחרי')?'נולד/ה '+p.b:p.b):'';if(!p.d)return p.b?(/^\D*(לפני|אחרי)/.test(p.b)?b:'נ׳ '+p.b):'';const d=/^לפני/.test(p.d)?'נפטר/ה '+p.d:p.d;return b?(/לפני|אחרי/.test(b+d)?b+'<br>'+d:'<bdi dir="rtl">'+b+' – '+d+'</bdi>'):d};
 const place=p=>p.bp?'נולד/ה: '+p.bp+(p.q?' (כנראה)':''):p.lv?'גר/ה: '+p.lv:'';
-const fem=new Set('noa,haya,gita,fani,hani,ronit,tzipi,malka,brana,tzila,batya,perl,feigs,malks,rona,shein,tova,feigh,feigg,malkd,lea,miri,frid,atush,berta,devo,pesya,riva,friS,malG,sarG,sarT,malT,rivA,sarS,bel,rivN'.split(','));
+const fem=new Set('noa,hinda,haya,gita,fani,hani,ronit,tzipi,malka,brana,tzila,batya,perl,feigs,malks,rona,shein,tova,feigh,feigg,malkd,lea,miri,frid,atush,berta,devo,pesya,riva,friS,malG,sarG,sarT,malT,rivA,sarS,bel,rivN'.split(','));
 const gen=(id,s)=>s.replace(/נולד\/ה/g,fem.has(id)?'נולדה':'נולד').replace(/נפטר\/ה/g,fem.has(id)?'נפטרה':'נפטר').replace(/גר\/ה/g,fem.has(id)?'גרה':'גר').replace(/נ׳ /g,fem.has(id)?'נולדה ':'נולד ');
 stage.innerHTML='<svg id="wires"></svg>'+Object.keys(P).filter(i=>pos[i]).map(i=>{const p=P[i];return `<button class="p${direct.has(i)?' dir':''}${i==='isr'?' me':''}" data-id="${i}" style="--f:${F[p.f][1]}">${p.k?flame:''}<b>${p.t}</b>${p.s?`<i>${p.s}</i>`:''}${p.b||p.d?`<em>${gen(i,years(p))}</em>`:''}${place(p)?`<span>${gen(i,place(p))}</span>`:''}</button>`}).join('');
 const el={};stage.querySelectorAll('.p').forEach(e=>el[e.dataset.id]=e);
