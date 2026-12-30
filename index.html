@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עץ המשפחה של ישראל שפינדל</title>
+<meta name="claude:search" content="עץ משפחה אינטראקטיבי בעברית: אילן יוחסין של שני הצדדים, אב ואם, על לוח אחד שאפשר לגרור ולהתקרב אליו. לכל אדם כרטיס עם שנים ומקום לידה, צבע לכל משפחה, חיפוש שמות וחלון פרטים. Interactive zoomable family tree, pedigree chart, genealogy, ancestors.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9e6d6,#0f211b);--dot:light-dark(#c3d5c0,#1a3229);--ink:light-dark(#14251d,#eef5ec);--soft:light-dark(#3d5347,#b4c8ba);--card:light-dark(#fff,#1c332a);--bar:light-dark(#173a2e,#0a1612);--line:light-dark(#5f7f6c,#6c8f7c);--hot:light-dark(#d1391f,#ffb454)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Assistant,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--bar);color:#fff;padding:10px 16px 0;flex:none;z-index:3}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font:900 clamp(22px,4vw,32px)/1.05 "Frank Ruhl Libre",David,serif;margin:0;flex:1 1 auto}
+.find{position:relative;flex:0 1 250px}
+.find input{width:100%;height:44px;border:0;border-radius:22px;padding:0 18px;background:#fff;color:#14251d;font-size:16px}
+#res{position:absolute;inset:48px 0 auto;background:#fff;color:#14251d;border-radius:12px;box-shadow:0 8px 30px #0006;overflow:auto;max-height:50vh}
+#res button{display:block;width:100%;min-height:44px;text-align:start;border:0;background:none;padding:8px 16px;cursor:pointer}
+#res button:hover,#res button:focus{background:#d9e6d6}
+#res p{margin:0;padding:12px 16px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+nav button{flex:none;min-height:44px;border:0;border-radius:8px;padding:0 14px;color:#fff;font-weight:700;cursor:pointer;background:var(--f)}
+nav .all{background:#fff;color:#14251d}
+</style>
+<header>
+  <div class="top"><h1>עץ המשפחה של ישראל שפינדל</h1>
+  <div class="find"><input id="q" type="search" placeholder="חיפוש שם או מקום" aria-label="חיפוש שם או מקום" autocomplete="off"><div id="res" hidden></div></div></div>
+  <nav id="fam" aria-label="מעבר למשפחה"></nav>
+</header>
+<style>
+#view{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(var(--dot) 2px,transparent 2.5px) 0 0/28px 28px;user-select:none;-webkit-user-select:none}
+#view.drag{cursor:grabbing}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;direction:ltr}
+#stage svg{position:absolute;left:0;top:0;overflow:visible;fill:none;stroke:var(--line);stroke-width:2.5}
+#stage svg .on{stroke:var(--hot);stroke-width:5}
+.p{position:absolute;width:196px;direction:rtl;text-align:start;border:2px solid var(--f);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink);cursor:pointer;display:block;line-height:1.3;font-size:17px;min-height:158px}
+.p.dir{background:var(--f);color:#fff}
+.p b{display:block;font:700 24px/1.08 "Frank Ruhl Libre",David,serif}
+.p i{font-style:normal;display:block;font-size:15px}
+.p em{font-style:normal;display:block;font-weight:700;margin-top:4px}
+.p .k{position:absolute;left:8px;top:-15px;width:22px;height:30px;stroke:none}
+.p.me{outline:6px solid var(--hot);outline-offset:3px}
+.p.sel{box-shadow:0 0 0 6px var(--hot)}
+.far .p{padding:4px 8px}.far .p b{font-size:33px;line-height:1}.far .p i,.far .p span{display:none}.far .p em{font-size:23px;line-height:1.05}
+@media(max-width:600px){#view .ctl{grid-auto-flow:column}#view .key{right:14px;left:14px;bottom:70px;max-width:none;width:fit-content}}
+.ctl{position:absolute;left:14px;bottom:14px;display:grid;gap:8px;z-index:2}
+.ctl button{width:48px;height:48px;border:0;border-radius:12px;background:var(--bar);color:#fff;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 3px 10px #0004}
+.ctl svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.5;vertical-align:middle}
+.key{position:absolute;right:14px;bottom:14px;margin:0;background:var(--card);border-radius:12px;padding:8px 14px;font-size:14px;pointer-events:none;max-width:min(330px,calc(100% - 90px))}
+.key svg{width:12px;height:17px;vertical-align:-3px}
+#info{position:absolute;right:14px;bottom:14px;width:min(370px,calc(100% - 28px));max-height:min(70%,480px);overflow:auto;background:var(--card);border-radius:16px;box-shadow:0 10px 40px #0007;z-index:4;padding:18px 20px;user-select:text;-webkit-user-select:text;touch-action:auto;cursor:auto}
+#info h2{font:900 27px/1.1 "Frank Ruhl Libre",David,serif;margin:0;padding-inline-end:44px}
+#info>button{position:absolute;left:10px;top:10px;width:44px;height:44px;border:0;background:none;font-size:28px;cursor:pointer}
+#info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:14px 0 0}
+#info dt{color:var(--soft)}#info dd{margin:0;font-weight:600}
+#info p{margin:12px 0 0}
+</style>
+<main id="view" aria-label="עץ המשפחה, לגרירה ולזום">
+  <div id="stage"></div>
+  <p class="key">כרטיס מלא: אב קדמון ישיר. ~ שנה משוערת. המדינות לפי הגבולות של היום. <svg viewBox="0 0 22 30"><path d="M11 0c5 6 5 8 5 9a5 5 0 0 1-10 0c0-2 2-4 5-9z" fill="#f08a24"/><path d="M6 15h10v15H6z" fill="#8b9a90"/></svg> נרצחו או נספו בשואה.</p>
+  <div class="ctl"><button id="zin" aria-label="התקרבות">+</button><button id="zout" aria-label="התרחקות">−</button><button id="fit" aria-label="הצגת כל העץ"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="home" aria-label="חזרה אל ישראל"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></button></div>
+  <section id="info" hidden aria-live="polite"></section>
+</main>
+<script>
+{
+// f=family, b/d=years, bp=birth place, lv=where they lived, k=killed in the Holocaust, r=relation, n=note, c=basis
+const F={sp:['שפינדל','#24693a'],rb:['רבפוגל','#76610a'],he:['הלמן ודוידוביץ','#a32d45'],lb:['ליבוביץ','#17696b'],st:['שטיינמץ','#2c599b'],sb:['שטרנברג','#7f3a78'],al:['אלטשולר','#a64a1f']};
+const FAM='מידע מהמשפחה',BK='ספרו של ברוך (2013)',YV='דפי עד ביד ושם',PT='עץ המשפחה המודפס';
+const P={
+isr:{t:'ישראל שפינדל',f:'sp',b:'1986',bp:'רחובות',r:'במרכז העץ',n:'נקרא על שם סבו, ישראל שפינדל.',c:FAM},
+noa:{t:'נועה שפינדל',f:'sp',b:'1984',bp:'רחובות',r:'אחות',c:FAM},
+ela:{t:'אלעד שפינדל',f:'sp',b:'1995',bp:'רחובות',r:'אח',c:FAM},
+haim:{t:'חיים שפינדל',f:'sp',b:'1952',bp:'רחובות',r:'אבא',c:FAM},
+ronit:{t:'רונית שפינדל',s:'לבית ליבוביץ',f:'lb',b:'1957',bp:'תל אביב',r:'אמא',c:FAM},
+mosheI:{t:'משה שפינדל',f:'sp',b:'1949',bp:'רחובות',r:'דוד, אחי אבא',c:FAM},
+hani:{t:'חני',f:'sp',b:'1987',r:'בת דודה',n:'בתם של משה וציפי שפינדל.',c:FAM},
+tzipi:{t:'ציפי שפינדל',f:'sp',r:'אשתו של משה',c:FAM},
+avi:{t:'אבי ליבוביץ',f:'lb',b:'1951 או 1952',bp:'תל אביב',r:'דוד, אחי אמא',n:'היה נשוי לשרה (שרק) לבית קלפוס, והתגרשו. בן זוג של רחלי פורת.',c:FAM},
+ami:{t:'עמיחי ליבוביץ',f:'lb',b:'1984',bp:'תל אביב',r:'בן דוד',c:FAM},
+omri:{t:'עומרי ליבוביץ',f:'lb',b:'1985',bp:'תל אביב',r:'בן דוד',c:FAM},
+// שפינדל
+israel:{t:'ישראל שפינדל',f:'sp',b:'~1920',d:'1986',bp:'קריסטינופול, גליציה, אוקראינה',q:1,r:'סבא',n:'ברח עם אחיו דב לרוסיה בזמן המלחמה. העפיל באונייה "אף על פי כן" בספטמבר 1947, ופגש את מלכה בקפריסין. גר בזרנוגה ועבד כבנאי בקבוצת שילר. קבור ברחובות.',c:FAM+' ורישום הקבורה'},
+malka:{t:'מלכה שפינדל',s:'לבית הלמן. מלווינה',f:'he',b:'1924',d:'2008',bp:'רמיק, מרמורש, רומניה',q:1,r:'סבתא',n:'ניצולת אושוויץ. התיק בארכיון ארולסן נותן תאריך לידה 15.3.1924. לפי הגיל ברישום הקבורה נולדה בערך ב-1925. רישום ניצולים בברגן-בלזן על שם Helmann Malvin, ילידת 1924, הוא כנראה שלה. קבורה ברחובות.',c:'ארכיון ארולסן, רישום הקבורה ו'+FAM},
+yesh:{t:'ישעיהו רבפוגל',f:'sp',r:'אחי סבא ישראל',n:'שרד, ונשא את שם המשפחה של אמו. מסר ליד ושם את דפי העד על המשפחה.',c:PT+' ו'+YV},
+dov:{t:'דב שפינדל',s:'בייריש',f:'sp',b:'~1910',d:'1992',r:'אחי סבא ישראל',n:'ברח עם ישראל לרוסיה. עבד איתו בקבוצת שילר. קבור ברחובות.',c:'רישום הקבורה ו'+FAM},
+brana:{t:'ברנה שפינדל',f:'sp',b:'~1920',d:'2008',r:'אשתו של דב',n:'בת אידל וטרנציה. קבורה ברחובות.',c:'רישום הקבורה'},
+tzila:{t:'צילה',f:'sp',r:'אחות סבא ישראל',n:'גורלה אינו ידוע.',c:PT},
+hz:{t:'חיים זוסיא',f:'sp',k:1,r:'אחי סבא ישראל',n:'נרצח בשואה בגיל 14.',c:PT+' ו'+YV},
+moshe:{t:'משה שפינדל',f:'sp',d:'לפני 1949',dq:1,lv:'קריסטינופול, אוקראינה',r:'סבא רבא',n:'גם ישראל וגם דב קראו לבנם משה, ומכאן שכנראה כבר לא היה בחיים ב-1949.',c:FAM+' ו'+YV},
+batya:{t:'בתיה שפינדל',s:'לבית רבפוגל. בסיה',f:'rb',b:'1889',d:'1942',bp:"רדז'יכוב, גליציה, אוקראינה",k:1,r:'סבתא רבתא',n:"גרה בקריסטינופול. נרצחה ברדז'יכוב.",c:YV+' ו'+PT},
+perl:{t:'פרל ציגמן',s:'לבית שפינדל',f:'sp',b:'1884',bp:'קריסטינופול, אוקראינה',k:1,r:'אחות סבא רבא משה',c:YV},
+feigs:{t:'פייגה שומאן',s:'לבית שפינדל',f:'sp',b:'1898',bp:'קריסטינופול, אוקראינה',k:1,r:'אחות סבא רבא משה',c:YV},
+malks:{t:'מלכה קרנץ',s:'לבית שפינדל',f:'sp',b:'1905',bp:'קריסטינופול, אוקראינה',k:1,r:'אחות סבא רבא משה',c:YV+' ו'+PT},
+yeshG:{t:'ישעיהו שפינדל',f:'sp',b:'לפני ~1865',lv:'קריסטינופול, אוקראינה',r:'אבי סבא רבא משה',c:PT+' ו'+YV},
+rona:{t:'רונה (חנה) שפינדל',f:'sp',b:'לפני ~1865',lv:'קריסטינופול, אוקראינה',r:'אם סבא רבא משה',n:'בעץ המודפס שמה חנה, ובדפי העד רונה.',c:PT+' ו'+YV},
+// רבפוגל
+arye:{t:'אריה לייביש רבפוגל',f:'rb',b:'1885',bp:"רדז'יכוב, אוקראינה",k:1,r:'אחי סבתא רבתא בתיה',n:'סוחר בקמיונקה. נרצח.',c:PT+' ו'+YV},
+gersh:{t:'גרשון רבפוגל',f:'rb',b:'1897',bp:"רדז'יכוב, אוקראינה",k:1,r:'אחי סבתא רבתא בתיה',n:"סוחר ברדז'יכוב. נרצח.",c:PT+' ו'+YV},
+hzr:{t:'חיים זוסיא רבפוגל',f:'rb',b:'לפני ~1865',lv:"רדז'יכוב, אוקראינה",r:'אבי סבתא רבתא בתיה',c:PT+' ו'+YV},
+shein:{t:'שיינדל רבפוגל',f:'rb',b:'לפני ~1867',lv:"רדז'יכוב, אוקראינה",r:'אם סבתא רבתא בתיה',c:PT+' ו'+YV},
+// הלמן
+herz:{t:'נפתלי הרצל הלמן',f:'he',b:'1888',d:'1944',bp:'ספינקה, מרמורש, רומניה',k:1,r:'סבא רבא',n:'גר ברמיק. נלקח לגטו טייץ\' ומשם לאושוויץ, ונרצח.',c:YV+', שמסרה מלכה'},
+tova:{t:'טובה הלמן',s:'לבית דוידוביץ. גיטל רבקה',f:'he',b:'1894',d:'1944',bp:'רמיק, מרמורש, רומניה',k:1,r:'סבתא רבתא',n:'נלקחה לגטו טייץ\' ומשם לאושוויץ, ונרצחה.',c:YV+', שמסרה מלכה'},
+shim:{t:'שמשון הלמן',f:'he',b:'1928',d:'1944',bp:'רמיק, רומניה',k:1,r:'אחי סבתא מלכה',n:'נרצח באושוויץ.',c:YV},
+feigh:{t:'פייגה הלמן',s:'כנראה ציפורה',f:'he',b:'1930',d:'1944',bp:'רמיק, רומניה',k:1,r:'אחות סבתא מלכה',n:'נרצחה באושוויץ. פייגה ביידיש היא ציפור, ומכאן הזיהוי עם ציפורה שבעץ המודפס.',c:YV},
+haimh:{t:'חיים הלמן',f:'he',b:'1932',d:'1944',bp:'רמיק, רומניה',k:1,r:'אחי סבתא מלכה',n:'נרצח באושוויץ.',c:YV},
+shmu:{t:'שמואל הלמן',f:'he',b:'לפני ~1868',lv:'ספינקה, רומניה',r:'אבי סבא רבא הרצל',c:YV},
+feigg:{t:'פייגה הלמן',f:'he',b:'לפני ~1870',lv:'ספינקה, רומניה',r:'אם סבא רבא הרצל',n:'שם נעוריה לא ידוע.',c:YV},
+haimd:{t:'חיים דוידוביץ',f:'he',b:'לפני ~1874',r:'אבי סבתא רבתא טובה',c:YV+' ו'+PT},
+malkd:{t:'מלכה דוידוביץ',s:"לבית מושקוביץ'",f:'he',b:'לפני ~1876',r:'אם סבתא רבתא טובה',c:YV+' ו'+PT},
+lea:{t:'לאה',f:'he',r:'אחות סבתא רבתא טובה',n:'נוספה בעט לעץ המודפס, עם אחות נוספת ששמה לא ברור.',c:PT},
+// ליבוביץ
+baruch:{t:'ברוך ליבוביץ',f:'lb',b:'1923',d:'2018',bp:'שנץ, אזור נאסאוד, רומניה',r:'סבא',n:'נולד ב-29.8.1923, גדל בבורשה ועבר לבוקרשט בגיל 9 או 10. הקים חוות הכשרה של דרור הבונים, ושם פגש את בלה. הפליג בפאן קרסנט בדצמבר 1947 ונישא במחנה המעצר בקפריסין. עבד 52 שנה במפעל "הבורג". קבור ברחובות.',c:BK+', תעודת לידה ומצבה'},
+miri:{t:'מרים (בלה) ליבוביץ',s:'לבית שטרנברג',f:'sb',b:'1925',d:'2018',bp:'פשקאן, מולדובה, רומניה',q:1,r:'סבתא',n:'נולדה ב-26.6.1925. מדריכה בדרור הבונים. קבורה ברחובות.',c:BK+' ומצבה'},
+shl:{t:'שלמה שטיינמץ',f:'lb',b:'~1920',bp:'טרנסילבניה, רומניה',r:'אחי סבא ברוך',n:"הבכור, נרשם על שם אמו. נשלח לעבודות כפייה מעבר לדנייסטר. נשוי לג'יטה.",c:BK},
+frid:{t:'פרידה אנגל',s:'לבית ליבוביץ',f:'lb',b:'~1922',r:'אחות סבא ברוך',n:'נישאה לברי (דב) אנגל, ואחרי מותו ליצחק כהן. גרה ברחובות.',c:BK+' ו'+FAM},
+mena:{t:'מנחם',f:'lb',b:'~1925',r:'אחי סבא ברוך',n:'עלה ב-1948 ונפצע בלטרון.',c:BK},
+atush:{t:'אטוש (שושנה)',s:'לבית ליבוביץ',f:'lb',b:'~1928',r:'אחות סבא ברוך',n:'נישאה לאלתר שטיינמץ. גרו בבני ברק.',c:BK+' ו'+FAM},
+avr:{t:'אברהם ליבוביץ',f:'lb',b:'~1895',d:'1934',bp:'בורשה, מרמורש, רומניה',q:1,r:'סבא רבא',n:'מנהל מנסרות, ואחר כך בעל עסק חלב כשר בבוקרשט. נפטר מטיפוס וקבור בבוקרשט.',c:BK},
+berta:{t:'ברטה ליבוביץ',s:'לבית שטיינמץ. ביילה',f:'st',b:'~1896',d:'1967',bp:'בורשה, מרמורש, רומניה',q:1,r:'סבתא רבתא',n:'הפליגה עם ברוך ומרים בפאן קרסנט. קבורה בבני ברק.',c:BK+' ומצבה'},
+devo:{t:'דבורה ליבוביץ',f:'lb',b:'1900 או 1908',d:'1944',lv:'בורשה, רומניה',k:1,r:'אחות סבא רבא אברהם',n:'תופרת. נרצחה באושוויץ.',c:YV},
+lipa:{t:'ליפא ליבוביץ',f:'lb',b:'~1904',d:'1944',lv:'בורשה, רומניה',k:1,r:'אחי סבא רבא אברהם',n:'סוחר. נרצח באושוויץ.',c:YV},
+pesya:{t:'פסיה ליבוביץ',f:'lb',b:'~1905',d:'1944',lv:'בורשה, רומניה',k:1,r:'אשתו של ליפא',n:'נרצחה באושוויץ.',c:YV},
+shal:{t:'שלום ליבוביץ',f:'lb',b:'~1867',d:'~1932',lv:'בורשה, רומניה',r:'אבי סבא רבא אברהם',n:'נפטר מדלקת ריאות בגיל 65 בערך.',c:BK},
+riva:{t:'רבקה ליבוביץ',s:'לבית אדלר',f:'lb',b:'1872',d:'~1944',lv:'בורשה, רומניה',k:1,r:'אם סבא רבא אברהם',n:'נרצחה באושוויץ.',c:YV},
+mena2:{t:'מנשה אדלר',f:'lb',b:'לפני ~1855',r:'אבי רבקה ליבוביץ',n:'ידוע רק שמו.',c:YV},
+// שטיינמץ
+barS:{t:'ברוך שטיינמץ',f:'st',b:'לפני ~1870',d:'לפני 1923',dq:1,lv:'בורשה, רומניה',r:'אבי סבתא רבתא ברטה',c:'מצבת ברטה'},
+friS:{t:'פרידה שטיינמץ',f:'st',b:'לפני ~1872',d:'לפני 1922',dq:1,lv:'בורשה, רומניה',r:'אם סבתא רבתא ברטה',n:'שם נעוריה לא ידוע.',c:FAM},
+malG:{t:'מלכה גרינגלס',s:'לבית שטיינמץ',f:'st',b:'1890',d:'1944',lv:'בורשה, רומניה',k:1,r:'אחות סבתא רבתא ברטה',n:'ברוך גר אצלה כילד. נרצחה באושוויץ.',c:YV+' ו'+BK},
+sarG:{t:'שרה גרינגלס',f:'st',b:'1917',d:'1944',k:1,r:'בת דודה של סבא ברוך',n:'סוחרת. נרצחה באושוויץ.',c:YV},
+haiS:{t:'חיים (צבי) שטיינמץ',f:'st',b:'לפני ~1893',lv:'וינה, אוסטריה',k:1,r:'אחי סבתא רבתא ברטה',n:'נרצח באושוויץ עם אשתו ושתי בנותיו.',c:BK},
+emil:{t:'אמיל שטיינמץ',f:'st',b:'~1910-1916',r:'בן דוד של סבא ברוך',n:'שרד, עלה לארץ, ואחר כך היגר לארה"ב.',c:BK},
+// שטרנברג
+fani:{t:'פאני',f:'sb',r:'אשתו של אהרון שטרנברג',c:FAM},
+motke:{t:'מוטקה ירון',f:'sb',r:'בעלה של שרה',c:FAM},
+yosH:{t:'יוסף חכם',f:'sb',r:'בעלה של מלכה',c:FAM},
+aha:{t:'אהרון שטרנברג',f:'sb',b:'~1927',lv:'פשקאן, רומניה',r:'אחי סבתא מרים',n:'למד דפוס. עלה דרך קפריסין.',c:BK+' ו'+FAM},
+sarT:{t:'שרה ירון',s:'לבית שטרנברג',f:'sb',b:'~1932',lv:'פשקאן, רומניה',r:'אחות סבתא מרים',n:'תאומה של מלכה. עלתה ב-1948.',c:BK+' ו'+FAM},
+malT:{t:'מלכה חכם',s:'לבית שטרנברג',f:'sb',b:'~1932',lv:'פשקאן, רומניה',r:'אחות סבתא מרים',n:'תאומה של שרה. עלתה ב-1948.',c:BK+' ו'+FAM},
+zeev:{t:'זאב (פייביש) שטרנברג',f:'sb',b:'~1899',d:'1980',bp:'פשקאן, מולדובה, רומניה',q:1,r:'סבא רבא',n:'חסיד בוהוש וגבאי. למשפחה הייתה חנות גלנטריה בפשקאן. קבור בחולון.',c:'רשימת עלייה ו'+FAM},
+rivA:{t:'רבקה שטרנברג',s:'לבית אלטשולר',f:'al',b:'~1900',d:'1986',bp:"סוצ'אווה, בוקובינה, רומניה",r:'סבתא רבתא',n:'נפטרה בגיל 86. קבורה בחולון. היו לה שלוש אחיות ששמותיהן לא ידועים.',c:'מצבה ו'+BK},
+mord:{t:'מרדכי שטרנברג',f:'sb',b:'לפני ~1880',r:'אבי סבא רבא זאב',c:'רשימת עלייה ו'+PT},
+sarS:{t:'שרה שטרנברג',f:'sb',b:'לפני ~1880',r:'אם סבא רבא זאב',c:'רשימת עלייה ו'+PT},
+// אלטשולר
+reu:{t:'ראובן מרדכי אלטשולר',f:'al',b:'~1872',d:'1942 או 1943',bp:'סדגורה, בוקובינה, אוקראינה',q:1,lv:'גורה הומורולוי, רומניה',k:1,r:'אבי סבתא רבתא רבקה',n:'סוחר. נספה בגירוש לטרנסניסטריה, במוראפה.',c:YV},
+bel:{t:'מרים בלה אלטשולר',f:'al',b:'לפני ~1882',d:'לפני 1925',dq:1,r:'אם סבתא רבתא רבקה',n:'סבתא מרים (בלה) נקראה כנראה על שמה.',c:YV},
+davA:{t:'דוד אלטשולר',f:'al',b:'~1901',d:'1941 או 1943',lv:'גורה הומורולוי, רומניה',k:1,r:'אחי סבתא רבתא רבקה',n:'סוחר, רווק. נספה בטרנסניסטריה.',c:YV},
+mosN:{t:'משה נחמן אלטשולר',f:'al',b:'לפני ~1855',r:'אבי ראובן מרדכי',n:'ידוע רק שמו.',c:YV},
+rivN:{t:'רבקה אלטשולר',f:'al',b:'לפני ~1855',r:'אם ראובן מרדכי',n:'ידוע רק שמה.',c:YV}
+};
+// parents [father, mother]; a missing mother is left out
+const PAR={isr:['haim','ronit'],haim:['israel','malka'],ronit:['baruch','miri'],israel:['moshe','batya'],malka:['herz','tova'],baruch:['avr','berta'],miri:['zeev','rivA'],moshe:['yeshG','rona'],batya:['hzr','shein'],herz:['shmu','feigg'],tova:['haimd','malkd'],avr:['shal','riva'],berta:['barS','friS'],zeev:['mord','sarS'],rivA:['reu','bel'],riva:['mena2'],reu:['mosN','rivN']};
+const SIB={haim:['mosheI'],ronit:['avi'],israel:['yesh','tzila','hz','dov'],malka:['shim','feigh','haimh'],baruch:['shl','frid','mena','atush'],miri:['aha','sarT','malT'],moshe:['perl','feigs','malks'],batya:['arye','gersh'],tova:['lea'],avr:['devo','lipa'],berta:['malG','haiS'],rivA:['davA']};
+const SP={mosheI:'tzipi',aha:'fani',sarT:'motke',malT:'yosH',dov:'brana',lipa:'pesya'},KID={mosheI:['hani'],avi:['ami','omri'],malG:['sarG'],haiS:['emil']};
+const W=196,G=26,S=W+G,unions=[];
+const mv=(a,dx,dg=0)=>a.map(o=>({...o,x:o.x+dx,g:o.g+dg}));
+const ext=(a,s)=>{const m={};for(const o of a){const v=o.x*s;if(!(o.g in m)||v>m[o.g])m[o.g]=v}return m};
+// smallest outward shift that keeps b clear of a on every shared row
+const clear=(a,b,s,gap=S)=>{const A=ext(a,s),B=ext(b,-s);let d=-1e9;for(const g in A)if(g in B)d=Math.max(d,A[g]+B[g]+gap);return d};
+const sibBlock=(id,s)=>{let a=[{id,x:0,g:0}],mid=0;if(SP[id]){a.push({id:SP[id],x:s*(W+14),g:0});mid=s*(W+14)/2}
+  const k=KID[id]||[];if(k.length){let acc=[];const c=[];k.forEach((q,i)=>{let b=sibBlock(q,s);const d=i?clear(acc,b,s):0;b=mv(b,s*d);c.push(b[0].x);acc=acc.concat(b)});const m=(c[0]+c[c.length-1])/2;a=a.concat(mv(acc,mid-m,1))}return a};
+const block=(id,s,res)=>{let a=[{id,x:0,g:0}],row=[0];
+  for(const q of SIB[id]||[]){let b=sibBlock(q,s);const d=clear(a.concat(res),b,s);b=mv(b,s*d);row.push(b[0].x);a=a.concat(b)}
+  if(PAR[id]){const c=(Math.min(...row)+Math.max(...row))/2,r0=a.filter(o=>o.g===0).map(o=>Math.abs(o.x-c));a=a.concat(mv(couple(PAR[id],Math.max(...r0)),c,-1))}
+  return a};
+const couple=([f,m],hw)=>{if(!m)return block(f,1,[{x:-hw,g:1},{x:hw,g:1}]);
+  const h=S*1.1/2,r=c=>[{x:c-hw,g:1},{x:c+hw,g:1}],A=block(f,1,r(-h)),B=block(m,-1,r(h));
+  const D=Math.max(h*2,clear(B,A,1,S*1.1));return mv(A,D/2).concat(mv(B,-D/2))};
+let all=['noa','isr','ela'].map((id,i)=>({id,x:(1-i)*S,g:0}));
+// Israel's parents stand side by side; each one's own ancestry spreads outward from there
+const own=id=>new Set([id,...(SIB[id]||[]).flatMap(q=>[q,SP[q],...(KID[q]||[])])]),side=(id,s)=>{const a=mv(block(id,s,[-S,0,S].map(x=>({x:x-s*S*.62,g:1}))),s*S*.62),o=own(id);return[a.filter(q=>o.has(q.id)),a.filter(q=>!o.has(q.id))]};
+{const[a,A]=side('haim',1),[b,B]=side('ronit',-1),out=(low,up,s)=>Math.max(0,clear(low.concat(all.map(o=>({...o,g:1}))),up,s)),da=out(a,A,1),db=out(b,B,-1),A1=mv(A,da),B1=mv(B,-db),d=Math.max(0,clear(B1,A1,1,S*1.3))/2;
+all=all.concat(mv([...a,...b,...mv(A1,d),...mv(B1,-d)],0,-1))}
+const pos={};for(const o of all)pos[o.id]=o;
+for(const id in PAR){const k=id==='isr'?['isr','noa','ela']:[id,...(SIB[id]||[])];unions.push({p:PAR[id],k})}
+for(const id in KID)unions.push({p:[id,SP[id]].filter(Boolean),k:KID[id]});
+for(const id in SP)if(!KID[id])unions.push({p:[id,SP[id]],k:[]});
+const direct=new Set();(function up(i){direct.add(i);(PAR[i]||[]).forEach(up)})('isr');
+const upOf={};for(const u of unions)for(const k of u.k)upOf[k]=u;
+
+const $=i=>document.getElementById(i),view=$('view'),stage=$('stage'),flame='<svg class="k" viewBox="0 0 22 30" aria-label="נרצח/ה או נספה בשואה"><path d="M11 0c5 6 5 8 5 9a5 5 0 0 1-10 0c0-2 2-4 5-9z" fill="#f08a24"/><path d="M6 15h10v15H6z" fill="#fff" stroke="#8b9a90"/></svg>';
+const years=p=>{const b=p.b?(p.b.startsWith('לפני')||p.b.startsWith('אחרי')?'נולד/ה '+p.b:p.b):'';if(!p.d)return p.b?(/^\D*(לפני|אחרי)/.test(p.b)?b:'נ׳ '+p.b):'';const d=/^לפני/.test(p.d)?'נפטר/ה '+p.d:p.d;return b?(/לפני|אחרי/.test(b+d)?b+'<br>'+d:'<bdi dir="rtl">'+b+' – '+d+'</bdi>'):d};
+const place=p=>p.bp?'נולד/ה: '+p.bp+(p.q?' (כנראה)':''):p.lv?'גר/ה: '+p.lv:'';
+const fem=new Set('noa,fani,hani,ronit,tzipi,malka,brana,tzila,batya,perl,feigs,malks,rona,shein,tova,feigh,feigg,malkd,lea,miri,frid,atush,berta,devo,pesya,riva,friS,malG,sarG,sarT,malT,rivA,sarS,bel,rivN'.split(','));
+const gen=(id,s)=>s.replace(/נולד\/ה/g,fem.has(id)?'נולדה':'נולד').replace(/נפטר\/ה/g,fem.has(id)?'נפטרה':'נפטר').replace(/גר\/ה/g,fem.has(id)?'גרה':'גר').replace(/נ׳ /g,fem.has(id)?'נולדה ':'נולד ');
+stage.innerHTML='<svg id="wires"></svg>'+Object.keys(P).filter(i=>pos[i]).map(i=>{const p=P[i];return `<button class="p${direct.has(i)?' dir':''}${i==='isr'?' me':''}" data-id="${i}" style="--f:${F[p.f][1]}">${p.k?flame:''}<b>${p.t}</b>${p.s?`<i>${p.s}</i>`:''}${p.b||p.d?`<em>${gen(i,years(p))}</em>`:''}${place(p)?`<span>${gen(i,place(p))}</span>`:''}</button>`}).join('');
+const el={};stage.querySelectorAll('.p').forEach(e=>el[e.dataset.id]=e);
+let box,z=1,tx=0,ty=0,sel=null;
+const layout=()=>{const minG=Math.min(...all.map(o=>o.g)),minX=Math.min(...all.map(o=>o.x)),rows={};stage.classList.remove('far');
+  for(const o of all)rows[o.g]=Math.max(rows[o.g]||0,el[o.id].offsetHeight);
+  let y=0;const Y={};for(let g=minG;g in rows;g++){Y[g]=y;y+=rows[g]+120}
+  for(const o of all){o.L=o.x-minX;o.T=Y[o.g];o.H=rows[o.g];const e=el[o.id];e.style.left=o.L+'px';e.style.top=o.T+'px';e.style.height=o.H+'px'}
+  box={w:Math.max(...all.map(o=>o.L))+W,h:y-120};
+  let s='';unions.forEach((u,i)=>{const p=u.p.map(k=>pos[k]),mid=p.reduce((a,o)=>a+o.L+W/2,0)/p.length,cy=p[0].T+34;
+    if(p.length>1){const a=p.map(o=>o.L).sort((m,n)=>m-n);s+=`<path data-u="${i}" data-m="1" d="M${a[0]+W} ${cy}H${a[1]}"/>`}
+    const y0=p.length>1?cy:p[0].T+p[0].H,by=p[0].T+p[0].H+60;
+    for(const k of u.k){const c=pos[k];s+=`<path data-u="${i}" data-k="${k}" d="M${mid} ${y0}V${by}H${c.L+W/2}V${c.T}"/>`}});
+  const w=$('wires');w.setAttribute('width',box.w);w.setAttribute('height',box.h);w.innerHTML=s};
+const draw=()=>{stage.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;view.style.backgroundPosition=`${tx}px ${ty}px`;stage.classList.toggle('far',z<.42)};
+const lim=v=>Math.min(2.5,Math.max(.06,v));
+const zoom=(k,x=view.clientWidth/2,y=view.clientHeight/2)=>{const n=lim(z*k);tx=x-(x-tx)*n/z;ty=y-(y-ty)*n/z;z=n;draw()};
+let raf;const go=(n,x,y)=>{cancelAnimationFrame(raf);if(matchMedia('(prefers-reduced-motion:reduce)').matches){z=n;tx=x;ty=y;return draw()}
+  const a=[z,tx,ty],t0=performance.now();(function f(t){const u=Math.min(1,Math.max(0,(t-t0)/420)),e=1-Math.pow(1-u,3);z=a[0]+(n-a[0])*e;tx=a[1]+(x-a[1])*e;ty=a[2]+(y-a[2])*e;draw();if(u<1)raf=requestAnimationFrame(f)})(t0)};
+const frame=(l,t,r,b,max=1)=>{const w=view.clientWidth,h=view.clientHeight,n=lim(Math.min((w-32)/(r-l),(h-48)/(b-t),max));return[n,w/2-(l+r)/2*n,h/2-(t+b)/2*n+6]};
+const fitIds=(ids,max)=>{const o=ids.map(i=>pos[i]);return frame(Math.min(...o.map(q=>q.L)),Math.min(...o.map(q=>q.T)),Math.max(...o.map(q=>q.L))+W,Math.max(...o.map(q=>q.T+q.H)),max)};
+const start=()=>{const w=view.clientWidth,h=view.clientHeight,o=pos.isr,n=Math.min(1,Math.max(.56,w/1500)),x=(pos.haim.L+pos.ronit.L+W)/2;return[n,w/2-x*n,h-(o.T+o.H)*n-(w<600?150:80)]};
+const center=id=>{const o=pos[id],n=Math.max(z,.85),w=view.clientWidth,h=view.clientHeight,ph=w<800;go(n,(ph?w/2:w/2-150)-(o.L+W/2)*n,(ph?h*.22:h/2)-(o.T+o.H/2)*n)};
+const mark=id=>{stage.querySelectorAll('.on,.sel').forEach(e=>e.classList.remove('on','sel'));if(!id)return;el[id].classList.add('sel');
+  const on=q=>stage.querySelectorAll(q).forEach(e=>{e.classList.add('on');e.parentNode.append(e)});
+  // walk up from the person until a direct ancestor is met, then down to Israel
+  let c=id;if(!pos[c])return;const sps=Object.keys(SP).find(k=>SP[k]===c);if(sps){on(`[data-u="${unions.findIndex(u=>u.p.includes(c))}"][data-m]`);c=sps}
+  while(c&&!direct.has(c)){const u=upOf[c];if(!u)break;const i=unions.indexOf(u);on(`[data-u="${i}"][data-k="${c}"]`);c=u.p.find(k=>direct.has(k))||u.p[0]}
+  if(direct.has(c)&&!direct.has(id)||direct.has(id)){let t=direct.has(id)?id:c;while(t!=='isr'){const u=unions.find(v=>v.p.includes(t)&&v.k.some(k=>direct.has(k)));if(!u)break;const k=u.k.find(q=>direct.has(q));on(`[data-u="${unions.indexOf(u)}"][data-k="${k}"]`);t=k}}};
+const open=id=>{sel=id;const p=P[id],r=[];const add=(k,v)=>v&&r.push(`<dt>${k}</dt><dd>${v}</dd>`);
+  add('קרבה',p.r);add('שנת לידה',p.b||'לא ידועה');add('מקום לידה',p.bp?p.bp+(p.q?' (כנראה)':''):'לא ידוע');add('מגורים',p.lv);add('פטירה',p.d&&(p.d+(p.dq?' (כנראה)':'')));add('מקור',p.c);
+  $('info').innerHTML=`<button aria-label="סגירה">×</button><h2>${p.t}</h2>${p.s?`<div>${p.s}</div>`:''}<dl>${r.join('')}</dl>${p.n?`<p>${p.n}</p>`:''}`;$('info').hidden=false;$('info').querySelector('button').onclick=close;mark(id)};
+const close=()=>{$('info').hidden=true;sel=null;mark()};
+// pointers: drag, pinch, tap
+const pts=new Map();let moved=0,last=null;
+view.addEventListener('pointerdown',e=>{if(e.target.closest('.ctl,#info'))return;cancelAnimationFrame(raf);if(!pts.size)moved=0;pts.set(e.pointerId,[e.clientX,e.clientY]);last=null});
+addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),r=view.getBoundingClientRect();
+  if(pts.size===1){const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){view.classList.add('drag');tx+=dx;ty+=dy;draw()}}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){moved=99;const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),x=(a[0]+b[0])/2-r.left,y=(a[1]+b[1])/2-r.top;if(last){tx+=x-last[1];ty+=y-last[2];zoom(d/last[0],x,y)}last=[d,x,y]}});
+const drop=e=>{pts.delete(e.pointerId);last=null;if(!pts.size)view.classList.remove('drag')};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+view.addEventListener('click',e=>{if(e.target.closest('.ctl,#info'))return;if(moved>6&&e.detail)return;const c=e.target.closest('.p');if(c){open(c.dataset.id);center(c.dataset.id)}else close()});
+view.addEventListener('wheel',e=>{if(e.target.closest('#info'))return;e.preventDefault();cancelAnimationFrame(raf);const r=view.getBoundingClientRect();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+view.addEventListener('scroll',()=>{view.scrollLeft=view.scrollTop=0});
+$('zin').onclick=()=>{const w=view.clientWidth/2,h=view.clientHeight/2,n=lim(z*1.45);go(n,w-(w-tx)*n/z,h-(h-ty)*n/z)};
+$('zout').onclick=()=>{const w=view.clientWidth/2,h=view.clientHeight/2,n=lim(z/1.45);go(n,w-(w-tx)*n/z,h-(h-ty)*n/z)};
+$('fit').onclick=()=>{close();go(...frame(0,0,box.w,box.h))};$('home').onclick=()=>{close();go(...start())};
+addEventListener('keydown',e=>{if(e.target.closest('input'))return;const k=e.key;if(k==='+'||k==='=')$('zin').click();else if(k==='-')$('zout').click();else if(k==='0')$('fit').click();else if(k==='Escape')close();else{const d={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[k];if(d){e.preventDefault();tx+=d[0];ty+=d[1];draw()}}});
+$('fam').innerHTML='<button class="all" data-f="">כל העץ</button>'+Object.entries(F).map(([k,v])=>`<button data-f="${k}" style="--f:${v[1]}">${v[0]}</button>`).join('');
+$('fam').onclick=e=>{const b=e.target.closest('button');if(!b)return;close();const f=b.dataset.f;go(...(f?fitIds(Object.keys(P).filter(i=>P[i].f===f&&pos[i]&&pos[i].g<-1),1):frame(0,0,box.w,box.h)))};
+const q=$('q'),res=$('res');q.oninput=()=>{const v=q.value.trim();if(!v){res.hidden=true;return}const m=Object.keys(P).filter(i=>[P[i].t,P[i].s,P[i].bp,P[i].lv].join(' ').includes(v));res.innerHTML=m.length?m.map(i=>`<button data-id="${i}"><b>${P[i].t}</b> ${P[i].b?'<bdi>'+P[i].b+'</bdi>, ':''}${P[i].r}</button>`).join(''):'<p>לא נמצא שם כזה בעץ</p>';res.hidden=false};
+res.onclick=e=>{const b=e.target.closest('button');if(b){res.hidden=true;q.value='';q.blur();open(b.dataset.id);center(b.dataset.id)}};
+q.onkeydown=e=>{if(e.key==='Enter')res.querySelector('button')?.click();if(e.key==='Escape')res.hidden=true};
+layout();[z,tx,ty]=start();draw();
+document.fonts?.ready.then(()=>{layout();if(!sel){[z,tx,ty]=start()}draw()});
+let vw=view.clientWidth;const ro=new ResizeObserver(()=>{if(view.clientWidth!==vw){tx+=(view.clientWidth-vw)/2;vw=view.clientWidth;draw()}});ro.observe(view);
+}
+</script>
+</body>
+</html>
